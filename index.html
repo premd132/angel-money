@@ -5,115 +5,249 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Angel Money Control Center</title>
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#68738a;--line:#e6eaf1;--blue:#315efb;--nav:#111a2e;--green:#16865b;--red:#c43d4b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:650}
-button.secondary{background:#edf1ff;color:#294bd0}button.danger{background:#fff0f1;color:var(--red)}
-header{background:var(--nav);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
-.brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:#b9c4d8;margin-top:3px}
-main{max-width:1180px;margin:24px auto;padding:0 16px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #17203308}
-#login{max-width:430px;margin:8vh auto}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:var(--muted);font-weight:650}.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hint{font-size:13px;color:var(--muted);line-height:1.5}
-#error{color:var(--red);font-size:13px;margin-top:12px;white-space:pre-wrap}
-#app{display:none}.layout{display:grid;grid-template-columns:220px 1fr;gap:18px}.nav{background:var(--nav);border-radius:16px;padding:12px;height:max-content}.nav button{display:block;width:100%;text-align:left;background:transparent;color:#d8e0ef;margin:3px 0}.nav button.active,.nav button:hover{background:#263653;color:white}
-.content{min-width:0}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.topline h1{font-size:24px;margin:0}.muted{color:var(--muted)}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:17px}.stat .n{font-size:27px;font-weight:800;margin-top:7px}.stat .k{color:var(--muted);font-size:13px}
-.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}
-.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}
-.status{display:inline-block;border-radius:20px;padding:4px 9px;background:#fff4db;color:#865a00;font-size:12px}
-.notice{background:#fff8e8;border:1px solid #f4dfaa;color:#73520a;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin-bottom:16px}
-.hidden{display:none!important}
-@media(max-width:760px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.nav button{font-size:13px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.topline{align-items:flex-start;flex-direction:column}}
+:root{--navy:#111a2e;--blue:#315efb;--bg:#f4f6fb;--ink:#172033;--muted:#687386;--line:#e5eaf1;--card:#fff;--green:#16865b;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:var(--navy);color:#fff;padding:20px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-size:22px;font-weight:800}.sub{color:#cbd3e2;margin-top:3px}
+main{max-width:1100px;margin:24px auto;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 5px 20px #1720330c}
+h1{font-size:28px;margin:0 0 8px}h2{font-size:22px;margin:0 0 14px}
+.muted{color:var(--muted)}.notice{background:#fff8e7;border:1px solid #f0dfa8;color:#735b18;padding:14px;border-radius:14px;line-height:1.6}
+input,textarea,select{width:100%;padding:12px;border:1px solid #d8deea;border-radius:11px;font:inherit;background:white;color:var(--ink)}
+textarea{min-height:82px;resize:vertical}label{display:block;font-weight:650;margin:12px 0 6px}
+button{border:0;border-radius:11px;padding:12px 16px;font:inherit;font-weight:700;background:var(--blue);color:#fff;cursor:pointer}
+button.secondary{background:#e9edff;color:#2548b9}button.danger{background:#fff0ef;color:var(--red)}button:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:var(--navy);padding:12px;border-radius:16px;margin:18px 0}
+.nav button{background:transparent;color:#e7ecf6}.nav button.active{background:#293957}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.item{border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0}
+.item h3{margin:0 0 5px}.tag{display:inline-block;background:#edf2ff;color:#2949aa;padding:3px 8px;border-radius:99px;font-size:12px;margin:4px 4px 4px 0}
+.status{margin:12px 0;color:var(--muted);min-height:24px}.hidden{display:none!important}
+.login{max-width:520px;margin:45px auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.small{font-size:13px}.check{display:flex;align-items:center;gap:9px;margin-top:12px}.check input{width:auto}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.nav{grid-template-columns:repeat(2,minmax(0,1fr))}header{align-items:flex-start;flex-direction:column}.row>*{flex-basis:100%}main{margin:14px auto}}
 </style>
 </head>
 <body>
-<header><div><div class="brand">Angel Money Control Center</div><div class="sub">Admin Dashboard</div></div><div id="userBadge" class="sub">Not signed in</div></header>
+<header><div><div class="brand">Angel Money Control Center</div><div class="sub">Admin Dashboard</div></div><div id="signedEmail" class="sub">Not signed in</div></header>
 <main>
-<section id="login" class="panel">
-<h1 style="margin:0 0 6px">Admin Login</h1>
-<p class="hint">केवल अधिकृत Admin अकाउंट से लॉगिन करें।</p>
-<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email"></div>
-<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
-<div class="actions"><button id="emailLogin">Login</button><button id="googleLogin" class="secondary">Google से Login</button></div>
-<div id="error"></div>
-<p class="hint">पासवर्ड किसी के साथ साझा न करें। यह शुरुआती Admin वेबसाइट है; Firestore Rules लागू होने तक डेटा पढ़ना/बदलना बंद रहेगा।</p>
+<section id="loginCard" class="card login">
+<h1>Admin Login</h1><p class="muted">केवल अधिकृत Admin अकाउंट से लॉगिन करें।</p>
+<label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button id="loginBtn">Login</button><button id="googleBtn" class="secondary">Google से Login</button></div>
+<div id="loginStatus" class="status" role="status"></div>
 </section>
 
-<section id="app">
-<div class="notice"><b>सुरक्षा नोट:</b> यह शुरुआती Admin UI है। Firebase Authentication और Firestore Rules दोनों में Admin UID सत्यापित होने के बाद ही डेटा संचालन सक्षम करें। यूज़र का wallet balance सीधे इस पेज से बदलने की सुविधा शामिल नहीं है।</div>
-<div class="layout">
-<nav class="nav">
-<button class="active" data-page="dashboard">Dashboard</button>
-<button data-page="categories">Task Categories</button>
+<section id="adminApp" class="hidden">
+<div class="notice"><b>सुरक्षा नोट:</b> यह Admin वेबसाइट है। केवल अधिकृत Admin UID को Firestore Rules में अनुमति दें। यूज़र का wallet balance इस पेज से बदलने की सुविधा नहीं है। किसी वास्तविक reward या payout से पहले server-side verification और सुरक्षित transaction प्रक्रिया जरूरी है।</div>
+<div class="nav">
+<button class="active" data-page="categories">Task Categories</button>
 <button data-page="tasks">Manage Tasks</button>
-<button data-page="submissions">Task Submissions</button>
-<button data-page="users">Users</button>
-<button data-page="withdrawals">Withdraw Requests</button>
-<button id="logout" class="danger">Logout</button>
-</nav>
-<div class="content">
-<div class="topline"><h1 id="pageTitle">Dashboard</h1><span class="muted" id="connection">Connecting…</span></div>
-<div id="dashboard" class="page">
-<div class="cards">
-<div class="panel stat"><div class="k">Total Users</div><div class="n" id="countUsers">—</div></div>
-<div class="panel stat"><div class="k">Task Categories</div><div class="n" id="countCategories">—</div></div>
-<div class="panel stat"><div class="k">Active Tasks</div><div class="n" id="countTasks">—</div></div>
-<div class="panel stat"><div class="k">Pending Submissions</div><div class="n" id="countPending">—</div></div>
+<button id="logoutBtn" class="secondary">Logout</button>
 </div>
-<div class="panel section"><h2>शुरुआती स्थिति</h2><p class="hint">लॉगिन सफल होने पर Firestore कनेक्शन और collections की स्थिति यहाँ दिखेगी। Withdraw Requests collection अभी आपके database में दिखाई नहीं दी थी, इसलिए यह सेक्शन placeholder है।</p></div>
+
+<section id="categoriesPage" class="card">
+<h1>Task Categories</h1><p class="muted">नई category जोड़ें, नाम/विवरण बदलें या inactive करें।</p>
+<div class="grid">
+<div>
+<h2 id="categoryFormTitle">नई Category</h2>
+<input id="categoryId" type="hidden">
+<label for="categoryName">Category का नाम</label><input id="categoryName" placeholder="जैसे Daily Tasks">
+<label for="categoryDescription">Description</label><textarea id="categoryDescription" placeholder="Category का विवरण"></textarea>
+<label for="categoryOrder">Sort Order</label><input id="categoryOrder" type="number" value="1">
+<label class="check"><input id="categoryActive" type="checkbox" checked> Active</label>
+<div class="actions"><button id="saveCategoryBtn">Category Save करें</button><button id="resetCategoryBtn" class="secondary">Clear</button></div>
 </div>
-<div id="categories" class="page hidden"><div class="panel"><h2>Task Categories</h2><p class="hint">Category सूची Firestore Rules तैयार होने के बाद यहाँ लोड होगी।</p><div id="categoryData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
-<div id="tasks" class="page hidden"><div class="panel"><h2>Manage Tasks</h2><p class="hint">Tasks को जोड़ने/बदलने का फॉर्म Firestore schema और सुरक्षित Rules की पुष्टि के बाद सक्रिय किया जाएगा।</p><div id="taskData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
-<div id="submissions" class="page hidden"><div class="panel"><h2>Task Submissions</h2><p class="hint">यूज़र के proof की जाँच और approve/reject actions सुरक्षित server-side प्रक्रिया के साथ जोड़े जाएँगे।</p><div id="submissionData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
-<div id="users" class="page hidden"><div class="panel"><h2>Users</h2><p class="hint">यूज़र सूची केवल अधिकृत Admin Rules के बाद लोड होगी। Wallet balance को client से edit नहीं किया जाएगा।</p><div id="userData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
-<div id="withdrawals" class="page hidden"><div class="panel"><h2>Withdraw Requests</h2><p class="hint">आपके मौजूदा Firestore collections में withdrawal requests collection अभी नहीं दिखी। इसे बनाने से पहले payout/KYC और ledger प्रक्रिया तय करनी होगी।</p></div></div>
-</div></div>
+<div><h2>Category सूची</h2><div id="categoryList" class="muted">लोड हो रही है…</div></div>
+</div>
+</section>
+
+<section id="tasksPage" class="card hidden">
+<h1>Manage Tasks</h1><p class="muted">Task जोड़ें, edit करें, active/inactive करें या हटाएँ।</p>
+<div class="grid">
+<div>
+<h2 id="taskFormTitle">नया Task</h2>
+<input id="taskId" type="hidden">
+<label for="taskTitle">Task का नाम</label><input id="taskTitle" placeholder="जैसे Welcome Bonus">
+<label for="taskCategory">Task Category</label><select id="taskCategory"><option value="">पहले category चुनें</option></select>
+<label for="taskDescription">Task का विवरण</label><textarea id="taskDescription" placeholder="यूज़र को क्या करना है"></textarea>
+<label for="taskReward">Reward (₹)</label><input id="taskReward" type="number" min="0" step="1" value="0">
+<label for="taskOrder">Sort Order</label><input id="taskOrder" type="number" value="1">
+<label class="check"><input id="taskActive" type="checkbox" checked> Active</label>
+<div class="actions"><button id="saveTaskBtn">Task Save करें</button><button id="resetTaskBtn" class="secondary">Clear</button></div>
+</div>
+<div><h2>Task सूची</h2><div id="taskList" class="muted">लोड हो रही है…</div></div>
+</div>
+</section>
+<div id="appStatus" class="status" role="status"></div>
 </section>
 </main>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDvGzGVCXCGDvENI5Sb-Izkp1r7XH5dhHo",
   authDomain: "angel-money-d743b.firebaseapp.com",
+  databaseURL: "https://angel-money-d743b.firebaseio.com",
   projectId: "angel-money-d743b",
   storageBucket: "angel-money-d743b.firebasestorage.app",
   messagingSenderId: "803148875027",
-  appId: "1:803148875027:web:2214bcc11d6048bd6b06e6"
+  appId: "1:803148875:web:2214bcc11d6048bd6b06e6"
 };
 const ADMIN_UID = "WJavFE9e7ShgZmtabaLEWeAOM7u2";
-const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-function showError(e){$("error").textContent=e?.message || String(e);}
-$("emailLogin").onclick=async()=>{ $("error").textContent=""; try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){showError(e);} };
-$("googleLogin").onclick=async()=>{ $("error").textContent=""; try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){showError(e);} };
-$("logout").onclick=()=>signOut(auth);
-document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{
- document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));
- document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
- $(b.dataset.page).classList.remove("hidden"); $("pageTitle").textContent=b.textContent;
+let categories = [];
+let tasks = [];
+
+function status(message, isError=false) {
+  $("appStatus").textContent = message;
+  $("appStatus").style.color = isError ? "#c0392b" : "#16865b";
+}
+function loginStatus(message, isError=false) {
+  $("loginStatus").textContent = message;
+  $("loginStatus").style.color = isError ? "#c0392b" : "#16865b";
+}
+function esc(value="") {
+  return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function showPage(page) {
+  $("categoriesPage").classList.toggle("hidden", page !== "categories");
+  $("tasksPage").classList.toggle("hidden", page !== "tasks");
+  document.querySelectorAll(".nav [data-page]").forEach(b => b.classList.toggle("active", b.dataset.page === page));
+}
+document.querySelectorAll(".nav [data-page]").forEach(b => b.addEventListener("click", () => showPage(b.dataset.page)));
+
+$("loginBtn").addEventListener("click", async () => {
+  loginStatus("लॉगिन हो रहा है…");
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("password").value); }
+  catch(e) { loginStatus(e.message, true); }
 });
-onAuthStateChanged(auth, async user=>{
- if(!user){$("login").style.display="block";$("app").style.display="none";$("userBadge").textContent="Not signed in";return;}
- if(user.uid!==ADMIN_UID){await signOut(auth);$("login").style.display="block";$("app").style.display="none";showError("यह अकाउंट Admin के लिए अधिकृत नहीं है।");return;}
- $("login").style.display="none";$("app").style.display="block";$("userBadge").textContent=user.email||"Admin";
- $("connection").textContent="Firestore जाँच रहे हैं…";
- try{
-  const names=["users","taskCategories","tasks","taskSubmissions"], counts={};
-  for(const name of names){const snap=await getDocs(collection(db,name));counts[name]=snap.size;}
-  $("countUsers").textContent=counts.users;$("countCategories").textContent=counts.taskCategories;
-  $("countTasks").textContent=counts.tasks;$("countPending").textContent="—";
-  $("connection").textContent="Firestore connected";
-  $("categoryData").textContent=`${counts.taskCategories} categories मिलीं।`;
-  $("taskData").textContent=`${counts.tasks} tasks मिले।`;
-  $("submissionData").textContent=`${counts.taskSubmissions} submissions मिलीं।`;
-  $("userData").textContent=`${counts.users} user documents मिले।`;
- }catch(e){$("connection").textContent="Firestore access blocked";$("error").textContent=e.message;}
+$("googleBtn").addEventListener("click", async () => {
+  loginStatus("Google Login खुल रहा है…");
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch(e) { loginStatus(e.message, true); }
 });
+$("logoutBtn").addEventListener("click", async () => { await signOut(auth); });
+
+onAuthStateChanged(auth, async user => {
+  $("signedEmail").textContent = user ? (user.email || "Signed in") : "Not signed in";
+  if (!user) {
+    $("loginCard").classList.remove("hidden");
+    $("adminApp").classList.add("hidden");
+    return;
+  }
+  if (user.uid !== ADMIN_UID) {
+    await signOut(auth);
+    loginStatus("इस Google/Email अकाउंट को Admin अनुमति नहीं है।", true);
+    return;
+  }
+  $("loginCard").classList.add("hidden");
+  $("adminApp").classList.remove("hidden");
+  await loadAll();
+});
+
+async function loadAll() {
+  try {
+    const [catSnap, taskSnap] = await Promise.all([
+      getDocs(collection(db, "taskCategories")),
+      getDocs(collection(db, "tasks"))
+    ]);
+    categories = catSnap.docs.map(d => ({id:d.id, ...d.data()}));
+    tasks = taskSnap.docs.map(d => ({id:d.id, ...d.data()}));
+    categories.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    tasks.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    renderCategories(); renderTasks(); fillCategorySelect();
+    status(`Firestore connected · ${categories.length} categories · ${tasks.length} tasks`);
+  } catch(e) { status("Firestore error: " + e.message, true); }
+}
+function renderCategories() {
+  $("categoryList").innerHTML = categories.length ? categories.map(c => `
+    <div class="item"><h3>${esc(c.name || "बिना नाम")}</h3>
+    <div class="muted small">${esc(c.description || "")}</div>
+    <span class="tag">${c.active ? "Active" : "Inactive"}</span><span class="tag">Order: ${Number(c.sortOrder)||0}</span>
+    <div class="actions"><button class="secondary" data-edit-category="${esc(c.id)}">Edit</button><button class="danger" data-delete-category="${esc(c.id)}">Delete</button></div></div>`).join("") : "अभी कोई category नहीं है।";
+  $("categoryList").querySelectorAll("[data-edit-category]").forEach(b=>b.addEventListener("click",()=>editCategory(b.dataset.editCategory)));
+  $("categoryList").querySelectorAll("[data-delete-category]").forEach(b=>b.addEventListener("click",()=>removeCategory(b.dataset.deleteCategory)));
+}
+function fillCategorySelect() {
+  $("taskCategory").innerHTML = '<option value="">Category चुनें</option>' + categories.map(c=>`<option value="${esc(c.id)}">${esc(c.name || c.id)}${c.active ? "" : " (Inactive)"}</option>`).join("");
+}
+function renderTasks() {
+  $("taskList").innerHTML = tasks.length ? tasks.map(t => {
+    const cat = categories.find(c=>c.id===t.categoryId);
+    return `<div class="item"><h3>${esc(t.title || "बिना नाम")}</h3>
+    <div class="muted small">${esc(t.description || "")}</div>
+    <span class="tag">${esc(cat?.name || "Category नहीं मिली")}</span><span class="tag">₹${Number(t.reward)||0}</span><span class="tag">${t.active ? "Active" : "Inactive"}</span>
+    <div class="actions"><button class="secondary" data-edit-task="${esc(t.id)}">Edit</button><button class="danger" data-delete-task="${esc(t.id)}">Delete</button></div></div>`;
+  }).join("") : "अभी कोई task नहीं है।";
+  $("taskList").querySelectorAll("[data-edit-task]").forEach(b=>b.addEventListener("click",()=>editTask(b.dataset.editTask)));
+  $("taskList").querySelectorAll("[data-delete-task]").forEach(b=>b.addEventListener("click",()=>removeTask(b.dataset.deleteTask)));
+}
+function resetCategory() {
+  $("categoryId").value=""; $("categoryName").value=""; $("categoryDescription").value="";
+  $("categoryOrder").value="1"; $("categoryActive").checked=true; $("categoryFormTitle").textContent="नई Category";
+}
+function editCategory(id) {
+  const c=categories.find(x=>x.id===id); if(!c)return;
+  $("categoryId").value=c.id; $("categoryName").value=c.name||"";
+  $("categoryDescription").value=c.description||""; $("categoryOrder").value=Number(c.sortOrder)||1;
+  $("categoryActive").checked=c.active!==false; $("categoryFormTitle").textContent="Category Edit करें";
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("resetCategoryBtn").addEventListener("click",resetCategory);
+$("saveCategoryBtn").addEventListener("click",async()=>{
+  const name=$("categoryName").value.trim(); if(!name){status("Category का नाम लिखें।",true);return;}
+  const data={name,description:$("categoryDescription").value.trim(),sortOrder:Number($("categoryOrder").value)||0,active:$("categoryActive").checked,updatedAt:serverTimestamp()};
+  try{
+    const id=$("categoryId").value;
+    if(id) await updateDoc(doc(db,"taskCategories",id),data);
+    else await addDoc(collection(db,"taskCategories"),{...data,createdAt:serverTimestamp()});
+    resetCategory(); await loadAll(); status("Category सेव हो गई।");
+  }catch(e){status("Category save नहीं हुई: "+e.message,true);}
+});
+async function removeCategory(id) {
+  const used=tasks.some(t=>t.categoryId===id);
+  if(used){status("इस category में task मौजूद है। पहले task की category बदलें या task हटाएँ।",true);return;}
+  if(!confirm("क्या आप यह category delete करना चाहते हैं?"))return;
+  try{await deleteDoc(doc(db,"taskCategories",id));await loadAll();status("Category delete हो गई।");}
+  catch(e){status("Delete error: "+e.message,true);}
+}
+function resetTask() {
+  $("taskId").value=""; $("taskTitle").value=""; $("taskCategory").value="";
+  $("taskDescription").value=""; $("taskReward").value="0"; $("taskOrder").value="1";
+  $("taskActive").checked=true; $("taskFormTitle").textContent="नया Task";
+}
+function editTask(id) {
+  const t=tasks.find(x=>x.id===id); if(!t)return;
+  $("taskId").value=t.id; $("taskTitle").value=t.title||""; $("taskCategory").value=t.categoryId||"";
+  $("taskDescription").value=t.description||""; $("taskReward").value=Number(t.reward)||0;
+  $("taskOrder").value=Number(t.sortOrder)||1; $("taskActive").checked=t.active!==false;
+  $("taskFormTitle").textContent="Task Edit करें"; window.scrollTo({top:0,behavior:"smooth"});
+}
+$("resetTaskBtn").addEventListener("click",resetTask);
+$("saveTaskBtn").addEventListener("click",async()=>{
+  const title=$("taskTitle").value.trim(), categoryId=$("taskCategory").value, reward=Number($("taskReward").value);
+  if(!title||!categoryId||!Number.isFinite(reward)||reward<0){status("Task का नाम, category और सही reward भरें।",true);return;}
+  const data={title,categoryId,description:$("taskDescription").value.trim(),reward,sortOrder:Number($("taskOrder").value)||0,active:$("taskActive").checked,updatedAt:serverTimestamp()};
+  try{
+    const id=$("taskId").value;
+    if(id) await updateDoc(doc(db,"tasks",id),data);
+    else await addDoc(collection(db,"tasks"),{...data,createdAt:serverTimestamp()});
+    resetTask(); await loadAll(); status("Task सेव हो गया।");
+  }catch(e){status("Task save नहीं हुआ: "+e.message,true);}
+});
+async function removeTask(id) {
+  if(!confirm("क्या आप यह task delete करना चाहते हैं?"))return;
+  try{await deleteDoc(doc(db,"tasks",id));await loadAll();status("Task delete हो गया।");}
+  catch(e){status("Delete error: "+e.message,true);}
+}
 </script>
 </body>
 </html>
-                                           
