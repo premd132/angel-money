@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Angel Money Control Center</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#68738a;--line:#e6eaf1;--blue:#315efb;--nav:#111a2e;--green:#16865b;--red:#c43d4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+button,input{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:650}
+button.secondary{background:#edf1ff;color:#294bd0}button.danger{background:#fff0f1;color:var(--red)}
+header{background:var(--nav);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:18px}.sub{font-size:12px;color:#b9c4d8;margin-top:3px}
+main{max-width:1180px;margin:24px auto;padding:0 16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 20px #17203308}
+#login{max-width:430px;margin:8vh auto}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:var(--muted);font-weight:650}.field input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+#error{color:var(--red);font-size:13px;margin-top:12px;white-space:pre-wrap}
+#app{display:none}.layout{display:grid;grid-template-columns:220px 1fr;gap:18px}.nav{background:var(--nav);border-radius:16px;padding:12px;height:max-content}.nav button{display:block;width:100%;text-align:left;background:transparent;color:#d8e0ef;margin:3px 0}.nav button.active,.nav button:hover{background:#263653;color:white}
+.content{min-width:0}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.topline h1{font-size:24px;margin:0}.muted{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.stat{padding:17px}.stat .n{font-size:27px;font-weight:800;margin-top:7px}.stat .k{color:var(--muted);font-size:13px}
+.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{padding:11px 9px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--muted);font-weight:700}
+.status{display:inline-block;border-radius:20px;padding:4px 9px;background:#fff4db;color:#865a00;font-size:12px}
+.notice{background:#fff8e8;border:1px solid #f4dfaa;color:#73520a;border-radius:12px;padding:12px;font-size:13px;line-height:1.5;margin-bottom:16px}
+.hidden{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.nav{display:grid;grid-template-columns:repeat(2,1fr)}.nav button{font-size:13px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.topline{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">Angel Money Control Center</div><div class="sub">Admin Dashboard</div></div><div id="userBadge" class="sub">Not signed in</div></header>
+<main>
+<section id="login" class="panel">
+<h1 style="margin:0 0 6px">Admin Login</h1>
+<p class="hint">केवल अधिकृत Admin अकाउंट से लॉगिन करें।</p>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"></div>
+<div class="actions"><button id="emailLogin">Login</button><button id="googleLogin" class="secondary">Google से Login</button></div>
+<div id="error"></div>
+<p class="hint">पासवर्ड किसी के साथ साझा न करें। यह शुरुआती Admin वेबसाइट है; Firestore Rules लागू होने तक डेटा पढ़ना/बदलना बंद रहेगा।</p>
+</section>
+
+<section id="app">
+<div class="notice"><b>सुरक्षा नोट:</b> यह शुरुआती Admin UI है। Firebase Authentication और Firestore Rules दोनों में Admin UID सत्यापित होने के बाद ही डेटा संचालन सक्षम करें। यूज़र का wallet balance सीधे इस पेज से बदलने की सुविधा शामिल नहीं है।</div>
+<div class="layout">
+<nav class="nav">
+<button class="active" data-page="dashboard">Dashboard</button>
+<button data-page="categories">Task Categories</button>
+<button data-page="tasks">Manage Tasks</button>
+<button data-page="submissions">Task Submissions</button>
+<button data-page="users">Users</button>
+<button data-page="withdrawals">Withdraw Requests</button>
+<button id="logout" class="danger">Logout</button>
+</nav>
+<div class="content">
+<div class="topline"><h1 id="pageTitle">Dashboard</h1><span class="muted" id="connection">Connecting…</span></div>
+<div id="dashboard" class="page">
+<div class="cards">
+<div class="panel stat"><div class="k">Total Users</div><div class="n" id="countUsers">—</div></div>
+<div class="panel stat"><div class="k">Task Categories</div><div class="n" id="countCategories">—</div></div>
+<div class="panel stat"><div class="k">Active Tasks</div><div class="n" id="countTasks">—</div></div>
+<div class="panel stat"><div class="k">Pending Submissions</div><div class="n" id="countPending">—</div></div>
+</div>
+<div class="panel section"><h2>शुरुआती स्थिति</h2><p class="hint">लॉगिन सफल होने पर Firestore कनेक्शन और collections की स्थिति यहाँ दिखेगी। Withdraw Requests collection अभी आपके database में दिखाई नहीं दी थी, इसलिए यह सेक्शन placeholder है।</p></div>
+</div>
+<div id="categories" class="page hidden"><div class="panel"><h2>Task Categories</h2><p class="hint">Category सूची Firestore Rules तैयार होने के बाद यहाँ लोड होगी।</p><div id="categoryData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
+<div id="tasks" class="page hidden"><div class="panel"><h2>Manage Tasks</h2><p class="hint">Tasks को जोड़ने/बदलने का फॉर्म Firestore schema और सुरक्षित Rules की पुष्टि के बाद सक्रिय किया जाएगा।</p><div id="taskData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
+<div id="submissions" class="page hidden"><div class="panel"><h2>Task Submissions</h2><p class="hint">यूज़र के proof की जाँच और approve/reject actions सुरक्षित server-side प्रक्रिया के साथ जोड़े जाएँगे।</p><div id="submissionData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
+<div id="users" class="page hidden"><div class="panel"><h2>Users</h2><p class="hint">यूज़र सूची केवल अधिकृत Admin Rules के बाद लोड होगी। Wallet balance को client से edit नहीं किया जाएगा।</p><div id="userData" class="hint">अभी डेटा लोड नहीं हुआ।</div></div></div>
+<div id="withdrawals" class="page hidden"><div class="panel"><h2>Withdraw Requests</h2><p class="hint">आपके मौजूदा Firestore collections में withdrawal requests collection अभी नहीं दिखी। इसे बनाने से पहले payout/KYC और ledger प्रक्रिया तय करनी होगी।</p></div></div>
+</div></div>
+</section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDvGzGVCXCGDvENI5Sb-Izkp1r7XH5dhHo",
+  authDomain: "angel-money-d743b.firebaseapp.com",
+  projectId: "angel-money-d743b",
+  storageBucket: "angel-money-d743b.firebasestorage.app",
+  messagingSenderId: "803148875027",
+  appId: "1:803148875027:web:2214bcc11d6048bd6b06e6"
+};
+const ADMIN_UID = "WJavFE9e7ShgZmtabaLEWeAOM7u2";
+const app = initializeApp(firebaseConfig), auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+function showError(e){$("error").textContent=e?.message || String(e);}
+$("emailLogin").onclick=async()=>{ $("error").textContent=""; try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);}catch(e){showError(e);} };
+$("googleLogin").onclick=async()=>{ $("error").textContent=""; try{await signInWithPopup(auth,new GoogleAuthProvider());}catch(e){showError(e);} };
+$("logout").onclick=()=>signOut(auth);
+document.querySelectorAll("[data-page]").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x===b));
+ document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));
+ $(b.dataset.page).classList.remove("hidden"); $("pageTitle").textContent=b.textContent;
+});
+onAuthStateChanged(auth, async user=>{
+ if(!user){$("login").style.display="block";$("app").style.display="none";$("userBadge").textContent="Not signed in";return;}
+ if(user.uid!==ADMIN_UID){await signOut(auth);$("login").style.display="block";$("app").style.display="none";showError("यह अकाउंट Admin के लिए अधिकृत नहीं है।");return;}
+ $("login").style.display="none";$("app").style.display="block";$("userBadge").textContent=user.email||"Admin";
+ $("connection").textContent="Firestore जाँच रहे हैं…";
+ try{
+  const names=["users","taskCategories","tasks","taskSubmissions"], counts={};
+  for(const name of names){const snap=await getDocs(collection(db,name));counts[name]=snap.size;}
+  $("countUsers").textContent=counts.users;$("countCategories").textContent=counts.taskCategories;
+  $("countTasks").textContent=counts.tasks;$("countPending").textContent="—";
+  $("connection").textContent="Firestore connected";
+  $("categoryData").textContent=`${counts.taskCategories} categories मिलीं।`;
+  $("taskData").textContent=`${counts.tasks} tasks मिले।`;
+  $("submissionData").textContent=`${counts.taskSubmissions} submissions मिलीं।`;
+  $("userData").textContent=`${counts.users} user documents मिले।`;
+ }catch(e){$("connection").textContent="Firestore access blocked";$("error").textContent=e.message;}
+});
+</script>
+</body>
+</html>
+                                           
