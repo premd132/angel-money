@@ -9,28 +9,53 @@ on:
 
 jobs:
   build:
+    name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      # 1. Download repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-      - name: Extract Android project
-        run: unzip -q AngelMoney-Android-V1-Source.zip -d .
+      # 2. Extract Android project ZIP
+      - name: Extract Angel Money
+        run: |
+          unzip -q AngelMoney-Android-V1-Source.zip -d .
+          ls -la AngelMoney
 
-      - uses: actions/setup-java@v4
+      # 3. Setup Java
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: android-actions/setup-android@v3
+      # 4. Setup Android SDK and accept licenses
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          accept-android-sdk-licenses: true
+          packages: |
+            platform-tools
+            platforms;android-35
+            build-tools;35.0.0
 
-      - uses: gradle/actions/setup-gradle@v4
+      # 5. Setup Gradle
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build APK
-        run: gradle -p AngelMoney assembleDebug
+      # 6. Build APK
+      - name: Build Angel Money APK
+        run: |
+          gradle -p AngelMoney clean assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      # 7. Upload APK
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: Angel-Money-APK
           path: AngelMoney/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
