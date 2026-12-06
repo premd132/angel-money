@@ -106,9 +106,29 @@ button.secondary{background:#e9edff;color:#2548b9}button.danger{background:#fff0
 <div class="row"><select id="submissionFilter"><option value="all">सभी submissions</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><button id="reloadSubmissions" class="secondary">Reload</button></div><div id="submissionList"></div>
 </section>
 
-<section id="usersPage" class="page card hidden"><h1>Users</h1><p class="muted">यूज़र प्रोफ़ाइल का read-only विवरण।</p><div class="row"><input id="userSearch" placeholder="Email / UID / नाम खोजें"><button id="reloadUsers" class="secondary">Reload</button></div><div id="userList"></div></section>
+<section id="usersPage" class="page card hidden">
+<h1>Users</h1><p class="muted">हर यूज़र की प्रोफ़ाइल और wallet summary — केवल देखने के लिए।</p>
+<div class="stats">
+<div class="stat">कुल यूज़र<div class="n" id="usersCount">—</div></div>
+<div class="stat">कुल Wallet Balance<div class="n" id="usersBalance">—</div></div>
+<div class="stat">कुल कमाई<div class="n" id="usersEarned">—</div></div>
+<div class="stat">कुल निकासी<div class="n" id="usersWithdrawn">—</div></div>
+</div>
+<div class="row"><input id="userSearch" placeholder="Email / UID / नाम खोजें"><button id="reloadUsers" class="secondary">Reload</button></div>
+<div id="userList"></div>
+</section>
 <section id="withdrawalsPage" class="page card hidden"><h1>Withdraw Requests</h1><p class="muted">अनुरोध देखें और स्थिति दर्ज करें। यहाँ से कोई पैसा/UPI payout नहीं भेजा जाता।</p><div class="row"><select id="withdrawFilter"><option value="all">सभी</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select><button id="reloadWithdrawals" class="secondary">Reload</button></div><div id="withdrawalList"></div></section>
-<section id="transactionsPage" class="page card hidden"><h1>Wallet Transactions</h1><p class="muted">यदि walletTransactions collection मौजूद है तो रिकॉर्ड यहाँ दिखेंगे। यह सूची read-only है।</p><button id="reloadTransactions" class="secondary">Reload</button><div id="transactionList"></div></section>
+<section id="transactionsPage" class="page card hidden">
+<h1>Wallet Transactions</h1><p class="muted">हर credit/debit का हिसाब। यह ledger read-only है; इस पेज से balance नहीं बदलेगा।</p>
+<div class="stats">
+<div class="stat">कुल Entries<div class="n" id="txnCount">—</div></div>
+<div class="stat">Credit कुल<div class="n" id="txnCredits">—</div></div>
+<div class="stat">Debit कुल<div class="n" id="txnDebits">—</div></div>
+<div class="stat">Net Movement<div class="n" id="txnNet">—</div></div>
+</div>
+<div class="row"><input id="transactionSearch" placeholder="User ID / Transaction ID / Type खोजें"><select id="transactionFilter"><option value="all">सभी Transactions</option><option value="credit">Credit</option><option value="debit">Debit</option></select><button id="reloadTransactions" class="secondary">Reload</button></div>
+<div id="transactionList"></div>
+</section>
 <section id="referralsPage" class="page card hidden"><h1>Referrals</h1><p class="muted">Referral collection के रिकॉर्ड उपलब्ध होने पर यहाँ दिखेंगे।</p><button id="reloadReferrals" class="secondary">Reload</button><div id="referralList"></div></section>
 <section id="reportsPage" class="page card hidden"><h1>Reports</h1><p class="muted">वर्तमान Firestore रिकॉर्ड की सरल गिनती। यह वित्तीय audit या verified earnings report नहीं है।</p><div id="reportContent"></div></section>
 <section id="supportPage" class="page card hidden"><h1>Support</h1><p class="muted">यदि supportTickets collection मौजूद है तो यूज़र की शिकायतें यहाँ दिखेंगी।</p><button id="reloadSupport" class="secondary">Reload</button><div id="supportList"></div></section>
@@ -153,11 +173,55 @@ $("resetTaskBtn").onclick=resetTask;
 $("saveTaskBtn").onclick=async()=>{const title=$("taskTitle").value.trim(),categoryId=$("taskCategory").value,reward=Number($("taskReward").value);if(!title||!categoryId||!Number.isFinite(reward)||reward<0)return status("Task का नाम, category और सही reward भरें।",true);const data={title,categoryId,description:$("taskDescription").value.trim(),reward,sortOrder:Number($("taskOrder").value)||0,active:$("taskActive").checked,updatedAt:serverTimestamp()};try{const id=$("taskId").value;if(id)await updateDoc(doc(db,COLLECTIONS.tasks,id),data);else await addDoc(collection(db,COLLECTIONS.tasks),{...data,createdAt:serverTimestamp()});resetTask();await loadAll();status("Task सेव हो गया।")}catch(e){status("Task save error: "+e.message,true)}};
 async function removeTask(id){if(!confirm("Task delete करें?"))return;try{await deleteDoc(doc(db,COLLECTIONS.tasks,id));await loadAll();status("Task delete हो गया।")}catch(e){status(e.message,true)}}
 function recordCard(x,type){const title=val(x,["title","name","taskTitle","subject","email","uid","userId","id"]);const detail=val(x,["description","message","proofUrl","proof","note","upiId","phone"]);const state=val(x,["status","state"]);const amount=val(x,["amount","reward","requestedAmount"]);return `<div class="item"><h3>${esc(title)}</h3><div class="muted small">${esc(detail)}</div><span class="tag">${esc(state)}</span>${amount!=="—"?`<span class="tag">₹${esc(amount)}</span>`:""}<div class="small muted">ID: ${esc(x.id)} · ${esc(fmt(x.createdAt||x.submittedAt||x.updatedAt))}</div>${type==="submissions"?`<div class="actions"><button class="good" data-approve="${esc(x.id)}">Approve</button><button class="danger" data-reject="${esc(x.id)}">Reject</button></div>`:type==="withdrawals"?`<div class="actions"><button class="good" data-wapprove="${esc(x.id)}">Mark approved</button><button class="danger" data-wreject="${esc(x.id)}">Reject</button></div>`:""}</div>`}
-function renderGeneric(type){const coll=COLLECTIONS[type],arr=cache[coll];const target=({submissions:"submissionList",users:"userList",withdrawals:"withdrawalList",transactions:"transactionList",referrals:"referralList",support:"supportList"})[type];if(arr===null||arr===undefined){$(target).innerHTML='<div class="empty">यह collection अभी उपलब्ध नहीं है या पढ़ने की अनुमति नहीं है। Firestore में collection नाम और Rules जाँचें।</div>';return}let list=arr;if(type==="submissions"){const f=$("submissionFilter").value;if(f!=="all")list=list.filter(x=>(x.status||"pending").toLowerCase()===f)}if(type==="withdrawals"){const f=$("withdrawFilter").value;if(f!=="all")list=list.filter(x=>(x.status||"pending").toLowerCase()===f)}if(type==="users"){const q=$("userSearch").value.toLowerCase();if(q)list=list.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}$(target).innerHTML=list.length?list.map(x=>recordCard(x,type)).join(""):'<div class="empty">कोई रिकॉर्ड नहीं मिला।</div>';$(target).querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>setSubmission(b.dataset.approve,"approved"));$(target).querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>setSubmission(b.dataset.reject,"rejected"));$(target).querySelectorAll("[data-wapprove]").forEach(b=>b.onclick=()=>setWithdrawal(b.dataset.wapprove,"approved"));$(target).querySelectorAll("[data-wreject]").forEach(b=>b.onclick=()=>setWithdrawal(b.dataset.wreject,"rejected"))}
+function money(v){const n=Number(v);return Number.isFinite(n)?n:0}
+function renderUsers(){
+ const arr=cache[COLLECTIONS.users];
+ $("usersCount").textContent=arr?.length??"—";
+ if(!Array.isArray(arr)){ $("usersBalance").textContent="—";$("usersEarned").textContent="—";$("usersWithdrawn").textContent="—";$("userList").innerHTML='<div class="empty">users collection उपलब्ध नहीं है या पढ़ने की अनुमति नहीं है।</div>';return; }
+ const sum=(keys)=>arr.reduce((s,u)=>s+money(val(u,keys)==="—"?0:val(u,keys)),0);
+ $("usersBalance").textContent="₹"+sum(["walletBalance","balance"]).toLocaleString("en-IN");
+ $("usersEarned").textContent="₹"+sum(["totalEarned","totalRewards"]).toLocaleString("en-IN");
+ $("usersWithdrawn").textContent="₹"+sum(["totalWithdrawn","withdrawnAmount"]).toLocaleString("en-IN");
+ const q=($("userSearch").value||"").toLowerCase();
+ const list=arr.filter(u=>!q||JSON.stringify(u).toLowerCase().includes(q));
+ $("userList").innerHTML=list.length?list.map(u=>{
+  const uid=u.uid||u.userId||u.id, name=val(u,["name","displayName","fullName"]), email=val(u,["email"]), phone=val(u,["phone","mobile"]);
+  return `<div class="item"><h3>${esc(name)}</h3><div class="small muted">${esc(email)} · ${esc(phone)}</div>
+  <div class="tag">Wallet: ₹${money(val(u,["walletBalance","balance"])==="—"?0:val(u,["walletBalance","balance"])).toLocaleString("en-IN")}</div>
+  <div class="tag">Earned: ₹${money(val(u,["totalEarned","totalRewards"])==="—"?0:val(u,["totalEarned","totalRewards"])).toLocaleString("en-IN")}</div>
+  <div class="tag">Withdrawn: ₹${money(val(u,["totalWithdrawn","withdrawnAmount"])==="—"?0:val(u,["totalWithdrawn","withdrawnAmount"])).toLocaleString("en-IN")}</div>
+  <div class="small muted">UID: ${esc(uid)} · Joined: ${esc(fmt(u.createdAt||u.joinedAt))} · Referral: ${esc(val(u,["referralCode"]))}</div></div>`;
+ }).join(""):'<div class="empty">कोई यूज़र नहीं मिला।</div>';
+}
+function renderTransactions(){
+ const arr=cache[COLLECTIONS.transactions];
+ if(!Array.isArray(arr)){ $("txnCount").textContent="—";$("txnCredits").textContent="—";$("txnDebits").textContent="—";$("txnNet").textContent="—";$("transactionList").innerHTML='<div class="empty">walletTransactions collection उपलब्ध नहीं है या पढ़ने की अनुमति नहीं है। अभी कोई ledger record उपलब्ध नहीं है।</div>';return; }
+ const amount=x=>Math.abs(money(val(x,["amount","value","reward"])));
+ const kind=x=>String(val(x,["type","transactionType","direction"])).toLowerCase();
+ const credit=arr.filter(x=>["credit","cr","earned","reward","deposit"].includes(kind(x))).reduce((s,x)=>s+amount(x),0);
+ const debit=arr.filter(x=>["debit","dr","withdrawal","withdraw","spent"].includes(kind(x))).reduce((s,x)=>s+amount(x),0);
+ $("txnCount").textContent=arr.length;$("txnCredits").textContent="₹"+credit.toLocaleString("en-IN");$("txnDebits").textContent="₹"+debit.toLocaleString("en-IN");$("txnNet").textContent="₹"+(credit-debit).toLocaleString("en-IN");
+ const q=($("transactionSearch").value||"").toLowerCase(), f=$("transactionFilter").value;
+ const list=arr.filter(x=>{const k=kind(x);const isCredit=["credit","cr","earned","reward","deposit"].includes(k);const isDebit=["debit","dr","withdrawal","withdraw","spent"].includes(k);return (f==="all"||(f==="credit"&&isCredit)||(f==="debit"&&isDebit))&&(!q||JSON.stringify(x).toLowerCase().includes(q));});
+ $("transactionList").innerHTML=list.length?`<div class="tablewrap"><table><thead><tr><th>Transaction</th><th>User ID</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>${list.map(x=>`<tr><td>${esc(val(x,["transactionId","id"]))}</td><td>${esc(val(x,["userId","uid"]))}</td><td>${esc(val(x,["type","transactionType","direction"]))}</td><td>₹${amount(x).toLocaleString("en-IN")}</td><td>${esc(val(x,["status"]))}</td><td>${esc(fmt(x.createdAt||x.timestamp||x.date))}</td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">इस filter में कोई transaction नहीं मिला।</div>';
+}
+function renderGeneric(type){
+ const coll=COLLECTIONS[type],arr=cache[coll],target=({submissions:"submissionList",withdrawals:"withdrawalList",referrals:"referralList",support:"supportList"})[type];
+ if(type==="users"){renderUsers();return;} if(type==="transactions"){renderTransactions();return;}
+ if(arr===null||arr===undefined){$(target).innerHTML='<div class="empty">यह collection अभी उपलब्ध नहीं है या पढ़ने की अनुमति नहीं है। Firestore में collection नाम और Rules जाँचें।</div>';return}
+ let list=arr;
+ if(type==="submissions"){const f=$("submissionFilter").value;if(f!=="all")list=list.filter(x=>(x.status||"pending").toLowerCase()===f)}
+ if(type==="withdrawals"){const f=$("withdrawFilter").value;if(f!=="all")list=list.filter(x=>(x.status||"pending").toLowerCase()===f)}
+ $(target).innerHTML=list.length?list.map(x=>recordCard(x,type)).join(""):'<div class="empty">कोई रिकॉर्ड नहीं मिला।</div>';
+ $(target).querySelectorAll("[data-approve]").forEach(b=>b.onclick=()=>setSubmission(b.dataset.approve,"approved"));
+ $(target).querySelectorAll("[data-reject]").forEach(b=>b.onclick=()=>setSubmission(b.dataset.reject,"rejected"));
+ $(target).querySelectorAll("[data-wapprove]").forEach(b=>b.onclick=()=>setWithdrawal(b.dataset.wapprove,"approved"));
+ $(target).querySelectorAll("[data-wreject]").forEach(b=>b.onclick=()=>setWithdrawal(b.dataset.wreject,"rejected"));
+}
 async function setSubmission(id,next){if(!confirm(`इस submission को ${next} करें? इससे wallet reward credit नहीं होगा।`))return;try{await updateDoc(doc(db,COLLECTIONS.submissions,id),{status:next,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});await loadAll();status("Submission status अपडेट हो गया।")}catch(e){status("Submission update error: "+e.message,true)}}
 async function setWithdrawal(id,next){if(!confirm(`Withdraw request को ${next} mark करें? कोई payment नहीं भेजी जाएगी।`))return;try{await updateDoc(doc(db,COLLECTIONS.withdrawals,id),{status:next,reviewedAt:serverTimestamp(),reviewedBy:auth.currentUser.uid});await loadAll();status("Withdraw request status अपडेट हो गया।")}catch(e){status("Withdraw update error: "+e.message,true)}}
 function renderReports(){$("reportContent").innerHTML=Object.entries(COLLECTIONS).map(([k,c])=>`<div class="item"><b>${esc(k)}</b><span class="tag">${cache[c]===null||cache[c]===undefined?"Unavailable":cache[c].length+" records"}</span></div>`).join("")}
-$("submissionFilter").onchange=()=>renderGeneric("submissions");$("withdrawFilter").onchange=()=>renderGeneric("withdrawals");$("userSearch").oninput=()=>renderGeneric("users");
+$("submissionFilter").onchange=()=>renderGeneric("submissions");$("withdrawFilter").onchange=()=>renderGeneric("withdrawals");$("userSearch").oninput=()=>renderGeneric("users");$("transactionSearch").oninput=()=>renderGeneric("transactions");$("transactionFilter").onchange=()=>renderGeneric("transactions");
 $("refreshBtn").onclick=loadAll;
 for(const [id,type] of [["reloadSubmissions","submissions"],["reloadUsers","users"],["reloadWithdrawals","withdrawals"],["reloadTransactions","transactions"],["reloadReferrals","referrals"],["reloadSupport","support"]])$(id).onclick=async()=>{await getCollection(COLLECTIONS[type]);renderGeneric(type);renderStats()};
 </script>
