@@ -1,53 +1,38 @@
 name: Build Angel Money APK
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     name: Build Android APK
     runs-on: ubuntu-latest
 
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Extract Angel Money
-        run: |
-          unzip -q AngelMoney-Android-V1-Source.zip -d .
-          ls -la AngelMoney
-
-      - name: Setup Java
+      - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Locate Android SDK Manager
-        run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME/cmdline-tools"
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)
-          if [ -z "$SDKMANAGER" ]; then
-            echo "SDK Manager not found"
-            exit 1
-          fi
-          echo "SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Accept Android Licenses
-        run: |
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+        run: yes | sdkmanager --licenses || true
 
-      - name: Install Android Packages
+      - name: Install Android SDK Packages
         run: |
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
+          sdkmanager --install \
             "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
@@ -57,15 +42,25 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Extract Angel Money Source
+        run: |
+          mkdir -p source
+          unzip -o AngelMoney-Android-V1-Source.zip -d source
+
       - name: Build Angel Money APK
         run: |
-          gradle -p AngelMoney clean assembleDebug
+          PROJECT_DIR=$(dirname "$(find source -name settings.gradle.kts -print -quit)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "." ]; then
+            echo "Android project not found"
+            exit 1
+          fi
+          echo "Building from: $PROJECT_DIR"
+          gradle -p "$PROJECT_DIR" clean assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Angel-Money-APK
-          path: AngelMoney/app/build/outputs/apk/debug/app-debug.apk
+          path: source/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-          retention-days: 7
           
